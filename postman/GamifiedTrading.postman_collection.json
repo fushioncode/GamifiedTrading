@@ -1,0 +1,445 @@
+{
+  "info": {
+    "name": "Gamified Trading - TroveFinance",
+    "_postman_id": "b6a1f3d2-0000-4000-8000-000000000001",
+    "description": "Collection to exercise the Gamified Trading REST API (create user, portfolio, buy/sell, stats, leaderboard, analytics). Includes saved examples for positive and negative scenarios.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "{{replace_with_userId}}",
+      "type": "string"
+    },
+    {
+      "key": "assetId",
+      "value": "AAPL",
+      "type": "string"
+    },
+    {
+      "key": "qty",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "username",
+      "value": "testuser",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Create User",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users?username={{username}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users"],
+          "query": [
+            {
+              "key": "username",
+              "value": "{{username}}"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Create User - Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/users?username=testuser"
+          },
+          "status": "201 Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"userId\": \"user-abc-123\", \"username\": \"testuser\", \"gemCount\": 1000, \"rank\": 0, \"portfolioValue\": 0.0 }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "{{baseUrl}}/api/users/user-abc-123"
+            }
+          ]
+        },
+        {
+          "name": "Create User - Duplicate",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/users?username=dupe"
+          },
+          "status": "409 Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"status\": 409, \"message\": \"username already exists\" }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        {
+          "name": "Create User - Missing Username",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/users"
+          },
+          "status": "400 Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"status\": 400, \"message\": \"Username is required\" }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Create Portfolio",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userId}}/portfolio",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users", "{{userId}}", "portfolio"]
+        }
+      },
+      "response": [
+        {
+          "name": "Create Portfolio - Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/user-abc-123/portfolio"
+          },
+          "status": "201 Created",
+          "code": 201,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"portfolioId\": \"portfolio-1\", \"userId\": \"user-abc-123\", \"cashBalance\": 100000.0, \"assets\": [] }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Location",
+              "value": "{{baseUrl}}/api/users/user-abc-123/portfolio/portfolio-1"
+            }
+          ]
+        },
+        {
+          "name": "Create Portfolio - Limit Reached",
+          "originalRequest": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/user-abc-123/portfolio"
+          },
+          "status": "409 Conflict",
+          "code": 409,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"status\": 409, \"message\": \"maximum portfolio reached\" }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Buy Asset",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assetId\": \"AAPL\",\n  \"name\": \"Apple Inc\",\n  \"price\": 150.0,\n  \"quantity\": 10\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userId}}/trade/buy",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users", "{{userId}}", "trade", "buy"]
+        }
+      },
+      "response": [
+        {
+          "name": "Buy Asset - Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/user-abc-123/trade/buy"
+          },
+          "status": "200 OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"userId\": \"user-abc-123\", \"username\": \"testuser\", \"gemCount\": 1001, \"rank\": 1, \"portfolioValue\": 1500.0 }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        {
+          "name": "Buy Asset - Insufficient Funds",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/user-abc-123/trade/buy"
+          },
+          "status": "400 Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"status\": 400, \"message\": \"Insufficient funds to buy asset\" }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sell Asset",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"assetId\": \"AAPL\",\n  \"quantity\": 5\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userId}}/trade/sell",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users", "{{userId}}", "trade", "sell"]
+        }
+      },
+      "response": [
+        {
+          "name": "Sell Asset - Success",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/user-abc-123/trade/sell"
+          },
+          "status": "200 OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"userId\": \"user-abc-123\", \"username\": \"testuser\", \"gemCount\": 1002, \"rank\": 1, \"portfolioValue\": 1600.0 }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        {
+          "name": "Sell Asset - Not Enough Quantity",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/users/user-abc-123/trade/sell"
+          },
+          "status": "400 Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"status\": 400, \"message\": \"Not enough asset quantity to sell\" }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Get User Stats",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userId}}/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users", "{{userId}}", "stats"]
+        }
+      },
+      "response": [
+        {
+          "name": "Get User Stats - Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/user-abc-123/stats"
+          },
+          "status": "200 OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"userId\": \"user-abc-123\", \"username\": \"testuser\", \"gemCount\": 10, \"rank\": 1, \"portfolioValue\": 1520.5 }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        {
+          "name": "Get User Stats - Not Found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/nonexistent/stats"
+          },
+          "status": "404 Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"status\": 404, \"message\": \"User not found\" }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Leaderboard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/leaderboard?top=5",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "leaderboard"],
+          "query": [
+            {
+              "key": "top",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Leaderboard - Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/leaderboard?top=5"
+          },
+          "status": "200 OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "_body": "[ { \"userId\": \"user-abc-123\", \"username\": \"testuser\", \"gemCount\": 10, \"rank\": 1, \"portfolioValue\": 1520.5 } ]",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Portfolio Analytics",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/users/{{userId}}/analytics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users", "{{userId}}", "analytics"]
+        }
+      },
+      "response": [
+        {
+          "name": "Analytics - Success",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/user-abc-123/analytics"
+          },
+          "status": "200 OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"marketValue\": 1520.5, \"costBasis\": 1400.0, \"unrealizedPnL\": 120.5, \"allocation\": { \"AAPL\": 0.8, \"GOOG\": 0.2 } }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        {
+          "name": "Analytics - Not Found",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/users/nonexistent/analytics"
+          },
+          "status": "404 Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "_body": "{ \"status\": 404, \"message\": \"Portfolio not found\" }",
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
